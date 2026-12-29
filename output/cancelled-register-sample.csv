@@ -1,0 +1,3 @@
+row_no,entered_at,entered_by,venue,date,time,court,customer,phone,amount,paid,notes,reason
+922,2026-12-07 08:10:00,vn.desk1,VN,19/12/2026,9-10 pm,Box 2,Kabir,9826011022,1600,N,CXL - called on 8th,CANCELLED
+941,2026-12-10 12:00:00,vn.desk2,VN,31/11/2026,6-7 pm,Box 2,Uday,9826011041,1600,N,Cancelled by customer,CANCELLED
