@@ -1,15 +1,50 @@
-// YOUR tests. Add at least 6 tests here for rules the provided tests do not cover.
-// Name each test after the rule it checks, for example "4.2 PAST beats CLOSED".
-//
-// Ideas: a repeat whose first date is not one of its weekdays; a repeat that crosses
-// into January; '12-1 pm'; a phone written as '91 98260 11001'; a register row that
-// clashes with a website booking made by the same number; DUPLICATE versus
-// CONFLICT_REGISTER when two rows have the same entered_at; the late 23:00 slot on a
-// Friday; a payment that makes the due amount exactly 0.
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDate } from '../src/register/parse.js';
 
-test('example: 3.1 a two-digit year means 20xx', () => {
+import {
+  parseDate,
+  parseTimeRange,
+  parsePitch,
+  isCancelled,
+  parseRecurrence,
+  parsePaid
+} from '../src/register/parse.js';
+
+test('3.1 a two-digit year means 20xx', () => {
   assert.equal(parseDate('01/01/27'), '2027-01-01');
+});
+
+test('3.1 an impossible calendar date is rejected', () => {
+  assert.equal(parseDate('31/02/2027'), null);
+});
+
+test('3.2 12-1 pm means noon to 1 pm', () => {
+  assert.deepEqual(parseTimeRange('12-1 pm'), [12]);
+});
+
+test('3.3 court names with different formats map to the same pitch', () => {
+  assert.equal(parsePitch('Vijay Nagar', 'box-1'), 'VN-C1');
+});
+
+test('3.5 shifted to means cancelled, but shifted from does not', () => {
+  assert.equal(isCancelled('shifted to 24 Dec'), true);
+  assert.equal(isCancelled('shifted from 19th'), false);
+});
+
+test('3.6 a repeat crossing into January uses the next year', () => {
+  assert.deepEqual(
+    parseRecurrence('every Tue & Thu till 28 Jan'),
+    {
+      days: ['Tue', 'Thu'],
+      until: '2027-01-28'
+    }
+  );
+});
+
+test('3.7 an advance payment is converted into paise', () => {
+  assert.deepEqual(parsePaid('₹300 adv'), {
+    kind: 'advance',
+    paise: 30000
+  });
 });
